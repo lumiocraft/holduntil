@@ -10,6 +10,12 @@ Your tests start before the database is up. Your deploy script runs before the b
 holduntil db:5432 http://localhost:8080/health file:build/done.flag -t 60 -- npm test
 ```
 
+![holduntil waiting on a port, a file and a DNS name, then running the command](docs/terminal.png)
+
+![holduntil timing out on a port that never comes up, without running the command](docs/timeout.png)
+
+Both screenshots are real runs on Linux: the first waits on a TCP port, a file and a DNS name, then runs the command; the second hits the 3 second timeout on a dead port and exits 1 without running it. Windows and macOS output is identical.
+
 ## Install
 
 ```
