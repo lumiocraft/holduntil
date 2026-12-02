@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Wait until a port, URL, file or DNS name is ready, then run your command. Windows, macOS and Linux. JSON and exit codes."
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "Lumio" }]
+authors = [{ name = "Lumiocraft" }]
 classifiers = [
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
