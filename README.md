@@ -94,3 +94,7 @@ SCREENSHOTS_PLACEHOLDER
 ## Develop
 
 `pip install -e .` and `python -m unittest discover -s tests -v`. See [CONTRIBUTING](CONTRIBUTING.md). MIT licensed.
+
+---
+
+Made by Lumiocraft - https://github.com/lumiocraft
