@@ -26,7 +26,8 @@ jobs:
           $py = (Get-Command python).Source
           $svc = Start-Process -FilePath $py -ArgumentList @($script) -WorkingDirectory $PWD.Path -PassThru -RedirectStandardError svc-err.txt
           Start-Sleep -Seconds 1
-          Start-Sleep -Seconds 5
+          # wait until the helper HTTP server answers 200 (macOS runners can take several seconds to start it)
+          for ($i = 0; $i -lt 60; $i++) { python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:18766/health', timeout=3)" 2>$null; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep -Milliseconds 500 }
           if ($svc.HasExited) { Get-Content svc-err.txt; throw 'demo services exited early' }
           $script:log = @()
           function Run([string[]]$a) {
