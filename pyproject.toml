@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "holduntil"
+version = "0.1.0"
+description = "Wait until a port, URL, file or DNS name is ready, then run your command. Windows, macOS and Linux. JSON and exit codes."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Lumio" }]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Environment :: Console",
+  "Topic :: Software Development :: Testing",
+]
+requires-python = ">=3.10"
+
+[project.urls]
+Homepage = "https://github.com/lumiocraft/holduntil"
+Issues = "https://github.com/lumiocraft/holduntil/issues"
+Changelog = "https://github.com/lumiocraft/holduntil/blob/main/CHANGELOG.md"
+
+[project.scripts]
+holduntil = "holduntil.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

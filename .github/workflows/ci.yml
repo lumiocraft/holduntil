@@ -1,0 +1,48 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e .
+      - run: python -m unittest discover -s tests -v
+      - run: holduntil --help
+      - name: Real demo (services that come up one by one)
+        if: matrix.python == '3.12'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          Remove-Item ready.flag -ErrorAction SilentlyContinue
+          $svc = Start-Process python -ArgumentList 'scripts/demo_services.py' -PassThru -WindowStyle Hidden
+          $script:log = @()
+          function Run([string[]]$a) {
+            $o = (& holduntil @a 2>&1 | Out-String).TrimEnd()
+            $c = $LASTEXITCODE
+            $script:log += "$ holduntil $($a -join ' ')"
+            $script:log += $o
+            $script:log += "(exit code $c)"
+            $script:log += ""
+            Write-Host "$ holduntil $($a -join ' ')"; Write-Host $o; Write-Host "(exit code $c)"
+            return $c
+          }
+          function Expect($want, $c, $what) { if ($c -ne $want) { $script:log | Out-File -Encoding utf8 real-output.txt; throw "${what}: want exit $want, got $c" } }
+          Expect 0 (Run '127.0.0.1:18765','http://127.0.0.1:18766/health','file:ready.flag','-t','30','--','python','-c','print("all up, tests would run now")') 'three targets then command'
+          Expect 0 (Run 'http://127.0.0.1:18766/health','--contains','ok','--json') 'json'
+          Expect 1 (Run '127.0.0.1:9','-t','3','--probe-timeout','1') 'timeout'
+          Expect 2 (Run 'not-a-target') 'usage error'
+          $log | Out-File -Encoding utf8 real-output.txt
+          Stop-Process -Id $svc.Id -Force -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.python == '3.12'
+        with:
+          name: real-output-${{ matrix.os }}
+          path: real-output.txt
