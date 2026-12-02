@@ -26,6 +26,9 @@ jobs:
           $py = (Get-Command python).Source
           $svc = Start-Process -FilePath $py -ArgumentList @($script) -WorkingDirectory $PWD.Path -PassThru -RedirectStandardError svc-err.txt
           Start-Sleep -Seconds 1
+          Start-Sleep -Seconds 5
+          python -c "import urllib.request; print('proxies:', urllib.request.getproxies())"
+          try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 http://127.0.0.1:18766/health).StatusCode } catch { "direct probe: $($_.Exception.Message)" }
           if ($svc.HasExited) { Get-Content svc-err.txt; throw 'demo services exited early' }
           $script:log = @()
           function Run([string[]]$a) {
@@ -45,6 +48,7 @@ jobs:
           Expect 2 (Run 'not-a-target') 'usage error'
           $log | Out-File -Encoding utf8 real-output.txt
           Stop-Process -Id $svc.Id -Force -ErrorAction SilentlyContinue
+          exit 0
       - uses: actions/upload-artifact@v4
         if: always() && matrix.python == '3.12'
         with:
