@@ -22,7 +22,11 @@ jobs:
         run: |
           $ErrorActionPreference = 'Continue'
           Remove-Item ready.flag -ErrorAction SilentlyContinue
-          $svc = Start-Process python -ArgumentList 'scripts/demo_services.py' -PassThru -WindowStyle Hidden
+          $script = Join-Path $PWD 'scripts/demo_services.py'
+          $py = (Get-Command python).Source
+          $svc = Start-Process -FilePath $py -ArgumentList @($script) -WorkingDirectory $PWD.Path -PassThru -RedirectStandardError svc-err.txt
+          Start-Sleep -Seconds 1
+          if ($svc.HasExited) { Get-Content svc-err.txt; throw 'demo services exited early' }
           $script:log = @()
           function Run([string[]]$a) {
             $o = (& holduntil @a 2>&1 | Out-String).TrimEnd()
