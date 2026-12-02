@@ -27,8 +27,6 @@ jobs:
           $svc = Start-Process -FilePath $py -ArgumentList @($script) -WorkingDirectory $PWD.Path -PassThru -RedirectStandardError svc-err.txt
           Start-Sleep -Seconds 1
           Start-Sleep -Seconds 5
-          python -c "import urllib.request; print('proxies:', urllib.request.getproxies())"
-          try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 http://127.0.0.1:18766/health).StatusCode } catch { "direct probe: $($_.Exception.Message)" }
           if ($svc.HasExited) { Get-Content svc-err.txt; throw 'demo services exited early' }
           $script:log = @()
           function Run([string[]]$a) {
