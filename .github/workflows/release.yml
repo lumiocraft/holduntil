@@ -17,7 +17,7 @@ jobs:
         env:
           PYTHONPATH: src
       - run: python -m build
-      - run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
