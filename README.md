@@ -78,10 +78,6 @@ With `--` the exit code is the command's own, so `holduntil ... -- pytest` fails
 
 This is the shape (example values, not a capture). Errors are `{"error": "..."}` with exit code 2.
 
-## Screenshots
-
-SCREENSHOTS_PLACEHOLDER
-
 ## Honest limits
 
 - It checks that something answers, not that it is healthy. A TCP port can accept connections before the app behind it is ready, so for web services prefer an HTTP health URL.
